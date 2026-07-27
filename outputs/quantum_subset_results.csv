@@ -1,0 +1,4 @@
+method,gain,feasible,n_diverts,runtime_s,pct_of_optimum
+Exact (NumPy ground state),178088.0,True,5,0.012,100.0%
+"QAOA (qiskit-aer, reps=2)",178088.0,True,5,138.133,100.0%
+Simulated annealing (neal),178088.0,True,5,0.032,100.0%

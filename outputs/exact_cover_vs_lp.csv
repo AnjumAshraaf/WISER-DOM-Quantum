@@ -1,0 +1,3 @@
+formulation,objective,orders_diverted,fractional_vars,runtime_s,implementable
+Weighted exact-cover (IP),159432,3,0,0.0019,yes (all-or-nothing)
+Deterministic LP (relaxation),164276,4,2,0.0003,only if split shipment allowed

@@ -1,15 +1,10 @@
-# Python
-.venv/
 __pycache__/
-*.py[cod]
+*.pyc
 .ipynb_checkpoints/
-
-# OS
 .DS_Store
-
-# Data extras — the redundant provided archive (the DOM-data/ folder holds the same files)
-*.zip
-DOM-data-*.zip
-
-# Rendered report/deck previews (regenerated on demand)
-reports/*.pdf
+.venv/
+venv/
+# Proprietary Nestlé challenge data — do NOT commit unless the repo is private AND sharing is permitted
+DOM-data/
+# Third-party copyrighted papers — cite, don't redistribute
+report/literature/

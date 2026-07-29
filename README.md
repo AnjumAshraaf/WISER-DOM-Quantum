@@ -1,162 +1,122 @@
-# Quantum Optimization for Distributed Order Management (DOM)
+# Quantum & Robust Optimization for Distributed Order Management (DOM)
 
-**WISER × Nestlé Global Quantum + AI Challenge 2026**
+**WISER × Nestlé Global Quantum + AI Challenge 2026 — final submission**
 
-A reproducible pipeline that decides how to **divert** customer orders across distribution
-centers (DCs) to maximize fulfillment value. It benchmarks a ladder of solvers — a
-do-nothing baseline, a greedy heuristic, a provably optimal MILP, and a quantum/QUBO
-implementation (QAOA + simulated annealing) — on an anonymized Nestlé proof-of-concept
-data pack.
+Distributed Order Management decides how to **divert** customer orders across distribution
+centers (DCs) when the default DC cannot fill them. We solve the anonymized Nestlé data pack with
+**five methods on one common instance**, then score every plan **out-of-sample** on **two worlds**
+using the **same four KPIs** — so the two cases compare the identical methods side by side:
 
----
+| Case | Realised world | What it shows |
+|---|---|---|
+| **1 — Normal** | inventory & demand match the forecast (calm) | the *price* of robustness |
+| **2 — Disruption** | inventory ×0.62, demand ×1.12 (shortfall + surge) | the *value* of robustness |
 
-## TL;DR results
+**The five methods** (all trained on the *same* belief sample — a fair SAA-vs-DRO comparison):
 
-| Approach | Diverts | Net value | Fill rate (COF) | Gain vs Baseline A |
-|---|---:|---:|---:|---:|
-| Baseline A — default assignment | 0 | $83,987,930 | 98.73% | — |
-| Baseline B — greedy heuristic | 17 | $84,208,566 | 98.96% | +$220,636 |
-| **MILP — exact (OR-Tools/CBC)** | 17 | **$84,230,080** | 98.99% | **+$242,150** |
+| Method | Type | Fits |
+|---|---|---|
+| Greedy | heuristic, non-robust | expected cost (myopic) |
+| MILP (nominal) | exact, non-robust | expected cost (SAA/EVP) |
+| Quantum-classical (nominal) | QUBO/QAOA-refined, non-robust | expected cost |
+| DRO (exact CVaR-MILP) | classical, **robust** | CVaR of cost |
+| WS-DRO (quantum-classical) | Wasserstein CVaR-DRO + QUBO/QAOA refiner, **robust** | CVaR + Wasserstein ball |
 
-- The greedy heuristic captures **91.1%** of the exact optimum (an 8.9% value gap).
-- The QUBO ground state **matches the MILP exactly** on a tractable 9-qubit subset;
-  QAOA and simulated annealing both reach the optimum — but with **no quantum advantage**
-  at this scale (QAOA is ~13,000× slower than classical for the same answer).
-- Recommended action: **17 diverts, +$242,151 net benefit, 5,852 additional cases served.**
-
----
-
-## The problem in one paragraph
-
-Each order has a *default DC*. When that DC cannot fully fill it (limited inventory,
-throughput, dock, or labor capacity), a planner may *divert* the order to an alternate DC.
-Diverting trades higher shipping cost against captured revenue and avoided penalties, under
-shared, finite resources. We isolate the **359 focus orders** the default DC cannot fill and
-decide, for each, whether and where to divert — a constrained binary optimization problem.
-
----
-
-## Repository layout
-
-```
-WISER/
-├── README.md                     ← this file
-├── requirements.txt              ← Python dependencies
-├── src/
-│   ├── dom_data.py               ← data loaders (paths + typed loading)
-│   └── dom_model.py              ← shared scoring engine, baselines, divert-instance builder
-├── notebooks/                    ← run in order
-│   ├── 01_data_understanding_baseline.ipynb   Data dictionary + Baseline A
-│   ├── 02_baseline_greedy.ipynb               Greedy heuristic (walk-through)
-│   ├── 02b_scorecard_reconcile.ipynb          Canonical full-universe scorecard
-│   ├── 03_milp_exact.ipynb                    Exact MILP (optimality anchor)
-│   ├── 04_qubo_quantum.ipynb                  QUBO + QAOA + simulated annealing
-│   ├── 05_reporting.ipynb                     Figures + planner view
-│   └── 06_exact_cover_vs_lp.ipynb             Advanced task #7: exact-cover (IP) vs LP
-├── outputs/                      ← generated artifacts (CSVs + figures)
-│   ├── scorecard.csv             ← headline comparison table
-│   ├── data_dictionary.csv, focus_orders.csv
-│   ├── baseline_B_decisions.csv, milp_decisions.csv
-│   ├── quantum_subset*.csv, planner_view.csv, exact_cover_vs_lp.csv
-│   └── figures/                  ← fig1–fig6 + planner_view.png
-├── reports/                      ← submission deliverables
-│   ├── WISER_DOM_Technical_Report.docx    (8 pages, deliverable #6)
-│   ├── WISER_DOM_Slide_Deck.pptx          (7 slides, deliverable #6)
-│   ├── WISER_DOM_2page_Summary.docx       (2 pages, deliverable #1)
-│   └── build_report.py / build_deck.py / build_summary.py   (regenerate the above)
-└── DOM-data/                     ← provided data pack (inputs + reference outputs)
-```
-
----
-
-## Quick start
+**Common instance:** the 20 highest-revenue focus orders from the Nestlé data (100 binaries) —
+the largest size at which the *exact* CVaR-DRO is tractable, so all five methods can be compared
+head-to-head. KPIs are per-plan, out-of-sample, averaged over 3 seeds:
+robustness = worst-case cost (**CVaR** of cost), **mean cost**, **fill rate** (COF), **shipping**.
 
 ```bash
-# 1. Create the environment (Python 3.12 recommended)
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-# 2. Run the pipeline (notebooks are ordered; 02b is the canonical scorecard step)
-jupyter nbconvert --to notebook --execute --inplace notebooks/01_data_understanding_baseline.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/02b_scorecard_reconcile.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/03_milp_exact.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/04_qubo_quantum.ipynb   # QAOA step ~2–3 min
-jupyter nbconvert --to notebook --execute --inplace notebooks/05_reporting.ipynb
-jupyter nbconvert --to notebook --execute --inplace notebooks/06_exact_cover_vs_lp.ipynb   # optional advanced task
-
-# 3. (Optional) regenerate the submission documents
-python reports/build_report.py
-python reports/build_deck.py
-python reports/build_summary.py
+python run_compare.py     # fits all 5 methods once, scores both worlds, writes results/ + both figures (~10 min)
+python make_figures.py    # (optional) rebuild both figures from existing results/
 ```
 
-Or open the notebooks in VS Code / Jupyter and run them top to bottom. Every notebook writes
-its results to `outputs/`, so later notebooks read the earlier notebooks' CSVs.
+---
 
-> **Note on solvers:** the exact model uses OR-Tools' native CBC backend (works on Apple
-> Silicon); PuLP's bundled CBC is x86-only and is not used. The quantum track uses Qiskit +
-> qiskit-aer (QAOA on a statevector simulator) and D-Wave `neal` (simulated annealing).
+## Case 1 — Normal world (calm)
+
+Realised inventory and demand match the forecast (with normal sampling noise).
+
+| Method | Robustness (CVaR) | Mean cost | Fill | Shipping | Fit |
+|---|---:|---:|---:|---:|---:|
+| Greedy | $562k ±11k | $483k | 92.8% | $38.1k | 0 s |
+| MILP (nominal) | $543k ±24k | $471k | 93.0% | $39.7k | 3 s |
+| Quantum-classical (nominal) | $560k ±25k | $483k | 92.8% | $38.0k | 5 s |
+| DRO (exact CVaR-MILP) | $524k ±14k | $453k | 93.4% | $49.3k | 195 s |
+| WS-DRO (quantum-classical) | $547k ±10k | $464k | 93.1% | $42.6k | 64 s |
+
+- When nothing goes wrong the **five methods are a statistical tie on cost, worst-case cost and
+  fill** (differences sit inside the seed spread). They separate on **shipping**: the robust plans
+  divert more, spending **~20–30% more on shipping** ($42–49k vs $38–40k).
+- That extra shipping is the **price of robustness** — and in the calm world it buys little you can
+  measure. The non-robust MILP is the leanest sensible choice here.
+
+## Case 2 — Disruption / failure / high demand
+
+The same five plans, now scored on a disrupted world (inventory ×0.62, demand ×1.12).
+
+| Method | Robustness (CVaR) | Mean cost | Fill | Shipping | Fit |
+|---|---:|---:|---:|---:|---:|
+| Greedy | $764k ±22k | $663k | 91.6% | $38.1k | 0 s |
+| MILP (nominal) | $764k ±27k | $658k | 91.7% | $39.7k | 3 s |
+| Quantum-classical (nominal) | $758k ±19k | $658k | 91.6% | $38.0k | 5 s |
+| DRO (exact CVaR-MILP) | $727k ±20k | $630k | 92.1% | $49.3k | 195 s |
+| **WS-DRO (quantum-classical)** | **$724k ±16k** | **$628k** | 91.9% | **$42.6k** | 64 s |
+
+- Now the hedging **pays off**: the robust plans' worst-case cost and mean cost drop **~5% below**
+  the non-robust plans, and fill holds up. Measured as **degradation from calm to disruption**,
+  **WS-DRO is the most resilient** (+32% CVaR) vs the non-robust plans (+35–41%).
+- Among the robust methods, the **quantum-classical WS-DRO matches the exact DRO's robustness
+  ($724k vs $727k, tighter spread) at ~14% less shipping and ~3× the speed** (64 s vs 195 s), and it
+  keeps running where the exact CVaR-MILP becomes intractable at larger sizes.
+
+## Nestlé-scorecard KPIs (both cases, reporting only)
+
+The four cost/robustness KPIs above are the optimization objective. Nestlé's own output file
+(`Output_order_level_data.csv`) tracks more, so we also **report** four scorecard KPIs — computed
+directly from each plan, **without changing the optimization** (`figures/case1_nestle.png`,
+`figures/case2_nestle.png`): **COF increase** (`COF_Increase`), **net saving vs do-nothing**
+(`Net_Cost/Saving`), **fill-penalty exposure** (`Additional_Fines`, a proxy from each order's
+`FillRateThreshold` + `FixedPenalty`), and **average ship distance** (`DivertedDCDistance`).
+
+| KPI (calm / disrupt) | Non-robust (Greedy/MILP/Q-cl.) | DRO (exact) | WS-DRO (Q-classical) |
+|---|---|---|---|
+| COF increase (pp) ↑ | 2.9–3.2 / 2.7–2.8 | **3.5 / 3.2** | 3.2 / 3.1 |
+| Net saving ($K) ↑ | 145–157 / 137–142 | 175 / 169 | 164 / **171** |
+| Fill-penalty fines ($) ↓ | 1000–1038 / 1196–1212 | 888 / 1075 | **871 / 1054** |
+| Avg distance (mi) ↓ | 877–934 | 1206 | 1020 |
+
+- Every method beats do-nothing on service, value and fines. The **robust plans win 3 of 4 Nestlé
+  KPIs** (COF, net saving, fines) by diverting more orders — the trade-off is **longer average
+  distance**. **WS-DRO captures most of the exact DRO's benefit at ~185 fewer miles**, and under
+  disruption it even **edges DRO on net saving** ($171k vs $169k).
+- These four are unchanged by the robustness knob — they explain *how* the robust plans win
+  (aggressive diverting → more fill, fewer fines, at higher distance/shipping).
+
+## What about quantum?
+
+- The **quantum-classical methods track their classical twins** — Q-classical (nominal) ≈ MILP
+  (nominal), and WS-DRO ≈ / slightly ≥ the exact DRO. The win in Case 2 comes from the **robust
+  formulation** (CVaR + cross-validated Wasserstein radius), *not* from the quantum layer.
+- On the assignment itself quantum shows **no speedup**: every QUBO oracle (SA / tabu / QAOA /
+  CVaR-QAOA / XY-mixer) reaches the same optimum, just slower. We report this plainly. The genuine
+  quantum opportunity is **QAE-accelerated risk (CVaR) evaluation** and the **last-mile routing**
+  layer — see `report/literature/`. QUBO/QAOA remains the **portable, hardware-ready interface**.
 
 ---
 
-## Method summary
-
-- **Scoring (shared by every method).** `net value = captured revenue − shipping cost`,
-  where captured revenue is order revenue weighted by the fraction of cases filled (COF).
-  A divert must gain **≥ 5 percentage points of fill AND ≥ 100 additional cases**
-  (Nestlé's rule). Implemented once in `src/dom_model.py`.
-- **Baselines.** A = every order at its default DC; B = greedy sequential reassignment.
-  Both scored on the identical full order universe (non-focus orders take inventory
-  priority) so the comparison is apples-to-apples.
-- **Exact MILP.** Binary `y[o,d]` = divert order *o* to DC *d*, modeled as an increment over
-  Baseline A (so the optimum can never be worse than doing nothing). Objective maximizes
-  total divert gain subject to one-DC-per-order, inventory, and dock constraints. 46
-  variables, solved to provable optimality in ~0.01s.
-- **Quantum / QUBO.** The same problem is encoded as a QUBO (constraints → penalty terms
-  with slack bits) and solved on a tractable subset by an exact ground-state solver, QAOA,
-  and simulated annealing. The QUBO optimum is cross-checked against the MILP.
-- **Exact-cover vs LP (advanced task #7).** On a small knapsack-style instance, a weighted
-  exact-cover (integer set-partitioning) model is compared with its deterministic LP
-  relaxation. The LP splits one order and yields a 3.0% higher upper bound; the assignment
-  structure is totally unimodular, so it is the shared-capacity knapsack that creates the
-  integrality gap.
-
----
-
-## Deliverables map (challenge tasks → artifacts)
-
-| Challenge deliverable | Where it lives |
-|---|---|
-| #1 Business + technical summary (2 pp) | `reports/WISER_DOM_2page_Summary.docx` |
-| #2 Data understanding + baselines | Notebooks 01–02b, `outputs/data_dictionary.csv`, `scorecard.csv` |
-| #3 Mathematical formulation | Notebook 03, report §5 |
-| #4 Quantum / hybrid implementation | Notebook 04 |
-| #5 Evaluation + scalability/noise | Notebooks 03–05, report §6 & §8 |
-| #6 Technical report | `reports/WISER_DOM_Technical_Report.docx` |
-| #6 Slide deck | `reports/WISER_DOM_Slide_Deck.pptx` |
-| #6 Runnable notebooks + repo | `notebooks/`, `src/`, `outputs/` |
-| #6 One-page planner view | `outputs/figures/planner_view.png`, `outputs/planner_view.csv` |
-| #7 (optional) Exact-cover vs LP comparison | Notebook 06, `outputs/exact_cover_vs_lp.csv` |
-
----
-
-## Assumptions & limitations (documented)
-
-Baselines use a single sourceable inventory pool per DC×SKU (peak over the horizon; not
-time-phased), an implicit lost-sale penalty for unfilled demand, and all-or-nothing
-per-order assignment. Throughput is reported but enforced softly in the baseline; the MILP
-enforces inventory and dock hard. See `dom_model.ASSUMPTIONS` and report §10 for the full
-list. These are deliberate, transparent simplifications that can be tightened without
-changing the framework.
-
-## Data privacy
-
-Uses only the anonymized challenge data pack. Do not publish raw operational data, customer
-identifiers, or DC-level confidential details outside the authorized challenge environment.
-
-## Tools
-
-Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit / qiskit-aer /
-qiskit-algorithms / qiskit-optimization · D-Wave dimod + neal · matplotlib · python-docx ·
-python-pptx.
+## Layout
+```
+WISER_DOM_Submission/
+├── run_compare.py    fits all 5 methods once, scores both worlds + Nestlé KPIs, builds all figures
+├── make_figures.py   builds all four figures (cost + Nestlé) from the results/ CSVs
+├── src/              dom_data.py · dom_model.py · dom_dro.py (DRO, WS-DRO, QUBO/QAOA)
+├── case1_normal/     case1_normal.ipynb + results/ (case1_[nestle_]results/summary.csv)
+├── case2_disruption/ case2_disruption.ipynb + results/ (case2_[nestle_]results/summary.csv)
+├── figures/          case1_normal.png · case2_disruption.png   (cost & robustness, 4 KPIs × 5 methods)
+│                     case1_nestle.png · case2_nestle.png       (Nestlé scorecard, 4 KPIs × 5 methods)
+├── report/           technical report + deck + summary (+ literature/ PDFs)
+└── DOM-data/         provided anonymized Nestlé data pack
+```
+Tools: Python 3.12 · pandas · SciPy · OR-Tools (CBC) · Qiskit / qiskit-aer · D-Wave neal.

@@ -94,13 +94,13 @@ para("We formulate DOM as a constrained binary optimization problem and benchmar
      "are “focus orders” that the default DC cannot fully fill — the orders eligible for a divert decision.")
 bullet(" every order kept at its default DC — net value $83.99M, 98.73% fill rate.", bold_lead="Baseline A (do-nothing):")
 bullet(" 17 diverts, +$220,636 net value.", bold_lead="Baseline B (greedy heuristic):")
-bullet(" 17 diverts, +$242,150 net value, solved to provable optimality in 0.012s.", bold_lead="Exact MILP:")
-bullet(" the same problem re-encoded as a QUBO; QAOA and simulated annealing both reach the exact optimum "
+bullet(" 17 diverts, +$242,150 net value, solved to optimality for the documented horizon-level surrogate in 0.012s.", bold_lead="Exact MILP:")
+bullet(" a reduced six-order surrogate encoded as a QUBO; QAOA and simulated annealing both reach the exact optimum "
        "on a tractable 9-qubit subset.", bold_lead="Quantum / QUBO:")
 para("Two headline findings for evaluation. First, the greedy heuristic captures only 91.1% of the exact "
      "optimum — an 8.9% value gap that a rigorous optimizer closes in milliseconds. Second, the QUBO "
-     "ground state matches the MILP exactly, confirming a faithful quantum encoding, but QAOA is ~13,000× "
-     "slower than classical for the same answer: there is no quantum advantage at this scale, and we say so "
+     "reduced ground state matches an exact OR-Tools subset solution, validating the reduced encoding; the reported QAOA runtime is "
+     "much slower than the classical subset solve: there is no quantum advantage at this scale, and we say so "
      "plainly. The deliverable value of the quantum track is a correct, hardware-portable formulation, not a speedup.")
 
 # ============================ 2. PROBLEM ============================
@@ -171,7 +171,7 @@ bullet(" Σ_{o,d} f[o,d,s] · y[o,d] ≤ avail[d,s]  for every DC×SKU — no ov
        bold_lead="(2) Inventory:")
 bullet(" Σ_o y[o,d] ≤ dock[d]  — one order needs one dock appointment.", bold_lead="(3) Dock capacity:")
 para("The model has 46 binary variables across 23 focus orders that have an eligible alternate, and is solved "
-     "to provable optimality with OR-Tools/CBC in 0.012 seconds. A built-in assertion confirms the optimal focus "
+     "to optimality for the documented horizon-level surrogate with OR-Tools/CBC in 0.012 seconds. A built-in assertion confirms the optimal focus "
      "net value computed two independent ways agrees, so the accounting is trustworthy.")
 
 # ============================ 6. RESULTS ============================
@@ -191,30 +191,30 @@ figure("fig3_optimality_gap.png", "Figure 3. The greedy heuristic captures 91% o
 
 # ============================ 7. QUANTUM ============================
 h("7. Quantum and Quantum-Inspired Implementation")
-para("We re-encode the identical divert problem as a QUBO (Quadratic Unconstrained Binary Optimization), the "
+para("We encode a deliberately reduced six-order divert surrogate as a QUBO (Quadratic Unconstrained Binary Optimization), the "
      "native form for gate-based QAOA and quantum annealing. Capacity constraints become quadratic penalty terms "
      "with binary slack bits; the penalty weight exceeds any achievable gain so infeasible states are never "
      "optimal. qiskit-optimization builds the penalized QUBO automatically.")
 para("On a tractable 9-qubit subset (6 top-gain focus orders competing for the two most-contended DCs, with a "
-     "binding divert cap), we solve three ways and compare to the exact optimum on the identical instance:")
+     "binding divert cap), we solve three ways and compare against an exact OR-Tools solution of that same reduced subset:")
 table(["Solver", "Objective", "Feasible", "% of optimum", "Runtime"],
       [["Exact ground state (classical)", "$178,088", "Yes", "100%", "0.012s"],
-       ["QAOA (qiskit-aer simulator)", "$178,088", "Yes", "100%", "138s"],
+       ["QAOA (StatevectorSampler, p=2)", "$178,088", "Yes", "100%", "138s"],
        ["Simulated annealing (neal)", "$178,088", "Yes", "100%", "0.032s"]],
       [2.7, 1.3, 1.0, 1.3, 1.0])
 para("")
-para("The QUBO ground state matches the OR-Tools MILP on the same subset, proving the encoding is faithful. "
-     "QAOA reaches the optimum but is roughly 13,000× slower than the classical solver for the same answer — the "
+para("The reduced QUBO ground state matches the exact OR-Tools solution for the same subset, validating that reduced encoding. "
+     "QAOA reaches the reduced-subset optimum; its reported single-run runtime is much slower than the classical subset solve — the "
      "essential trade-off the challenge asks us to expose.")
 figure("fig4_quantum_runtime.png", "Figure 4. All three solvers reach the optimum on the 9-qubit subset; runtime is the trade-off (log scale).", 5.8)
 
 # ============================ 8. SCALING ============================
 h("8. Scalability and Quantum-Advantage Assessment")
 para("Problem size grows with (focus orders × eligible alternate DCs), and every ≤ capacity constraint adds "
-     "⌈log2(C+1)⌉ slack qubits. The full 359-order instance projects to ~700+ logical qubits — far beyond a "
+     "⌈log2(C+1)⌉ slack qubits. An illustrative 359-order scenario projects to roughly 700 logical qubits under the stated option-and-slack assumptions — far beyond a "
      "statevector simulator (~30 qubits) and beyond useful noisy hardware once error-correction overhead is "
      "included.")
-figure("fig5_qubit_scaling.png", "Figure 5. Qubit count grows ~linearly in problem size, past the simulator ceiling — motivating decomposition.", 5.6)
+figure("fig5_qubit_scaling.png", "Figure 5. Illustrative qubit projection under stated option-and-slack assumptions — motivating decomposition.", 5.6)
 para("Is there a quantum advantage? Not for this problem at this scale, and our results demonstrate it. The "
      "classical MILP is solved to optimality in milliseconds, so there is no runtime for quantum to improve on. "
      "Generic assignment / knapsack structure has no known quantum speedup (unlike factoring or unstructured "
@@ -228,9 +228,9 @@ para("The realistic path to scale is classical or quantum-inspired: decompositio
 
 # ============================ 9. PLANNER VIEW ============================
 h("9. Planner Recommendations")
-para("The exact solver recommends 17 diverts delivering 5,852 additional cases served and $242,151 of net "
-     "benefit. The single largest opportunity is order U108967142: only 27.4% fillable at its default DC 5420, it "
-     "becomes 100% fillable when diverted to DC 5620 — worth $138,803 alone.")
+para("The exact solver recommends 17 diverts delivering 5,852 additional cases served and $242,150 of net "
+     "benefit. The largest opportunity is only 27.4% fillable at its default DC and "
+     "becomes 100% fillable at an alternate DC — worth $138,803 alone.")
 figure("planner_view.png", "Figure 6. Planner view — the recommended diverts in business terms (from DC, to DC, fill-rate lift, extra cases, net benefit).", 6.3)
 
 # ============================ 10. ASSUMPTIONS ============================
@@ -249,14 +249,14 @@ para("These are deliberate, documented simplifications that keep the baselines t
 # ============================ 11. CONCLUSION ============================
 h("11. Conclusion and Future Work")
 para("We deliver an end-to-end, reproducible DOM pipeline: data understanding, two transparent baselines, an "
-     "exact binary optimization anchor, and a faithful quantum/QUBO encoding solved by QAOA and simulated "
+     "exact binary optimization anchor, and a validated reduced quantum/QUBO encoding solved by QAOA and simulated "
      "annealing. The greedy heuristic leaves 8.9% of divert value on the table; the exact solver captures it in "
      "milliseconds; and quantum methods reproduce the optimum on small instances without offering an advantage at "
      "realistic scale. Future work: time-phased inventory, explicit penalty/fine modeling, an exact-cover vs. LP "
      "comparison, demand/inventory uncertainty for robust recommendations, and decomposition/batching to push the "
      "quantum-inspired track toward the full instance.")
 para("Reproducibility. All results are generated by Notebooks 01–05 against src/dom_model.py, with outputs "
-     "written to outputs/. Tools: Python 3.12, pandas, OR-Tools, Qiskit / qiskit-aer, and D-Wave neal.", italic=True, size=9)
+     "written to outputs/. Tools: Python 3.12, pandas, OR-Tools, Qiskit StatevectorSampler, and D-Wave neal.", italic=True, size=9)
 
 doc.save(OUT)
 print("wrote", OUT)

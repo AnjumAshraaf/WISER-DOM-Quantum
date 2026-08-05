@@ -19,9 +19,9 @@ data pack.
 | **MILP — exact (OR-Tools/CBC)** | 17 | **$84,230,080** | 98.99% | **+$242,150** |
 
 - The greedy heuristic captures **91.1%** of the exact optimum (an 8.9% value gap).
-- The QUBO ground state **matches the MILP exactly** on a tractable 9-qubit subset;
+- The reduced QUBO ground state **matches an exact OR-Tools solution** on the same tractable 9-qubit subset;
   QAOA and simulated annealing both reach the optimum — but with **no quantum advantage**
-  at this scale (QAOA is ~13,000× slower than classical for the same answer).
+  at this scale (the reported single-run QAOA runtime is illustrative and much slower than the classical subset solve).
 - Recommended action: **17 diverts, +$242,150 net benefit, 5,852 additional cases served.**
 
 ---
@@ -157,6 +157,6 @@ identifiers, or DC-level confidential details outside the authorized challenge e
 
 ## Tools
 
-Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit / qiskit-aer /
+Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit StatevectorSampler /
 qiskit-algorithms / qiskit-optimization · D-Wave dimod + neal · matplotlib · python-docx ·
 python-pptx.

@@ -1,0 +1,24 @@
+{
+  "experiment": "Bell-state real-hardware connectivity test",
+  "backend": "ibm_kingston",
+  "job_id": "d9qf7aopdb6s73e3fsog",
+  "shots": 512,
+  "original_depth": 3,
+  "transpiled_depth": 8,
+  "transpiled_operations": {
+    "rz": 6,
+    "sx": 3,
+    "measure": 2,
+    "cz": 1,
+    "barrier": 1
+  },
+  "counts": {
+    "11": 254,
+    "00": 243,
+    "01": 14,
+    "10": 1
+  },
+  "bell_success_rate": 0.970703125,
+  "completed_utc": "2026-08-06T20:51:01.343389+00:00",
+  "qiskit_runtime_mode": "SamplerV2 job mode"
+}

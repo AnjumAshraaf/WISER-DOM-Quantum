@@ -1,0 +1,106 @@
+{
+  "experiment": "IBM hardware transpilation preflight for reduced DOM p=1 QAOA",
+  "created_utc": "2026-08-06T22:34:13.322298+00:00",
+  "submitted_to_hardware": false,
+  "backend": "ibm_kingston",
+  "backend_operational_at_inspection": true,
+  "backend_pending_jobs_at_inspection": 4,
+  "backend_num_qubits": 156,
+  "logical_qubits": 9,
+  "logical_depth": 2,
+  "logical_operations": {
+    "measure": 9,
+    "QAOA": 1,
+    "barrier": 1
+  },
+  "measurement_bits": 9,
+  "optimization_levels_tested": [
+    1,
+    2,
+    3
+  ],
+  "seed_transpiler": 42,
+  "transpilation_runs": [
+    {
+      "optimization_level": 1,
+      "seed_transpiler": 42,
+      "transpile_seconds": 2.472128299999895,
+      "isa_depth": 213,
+      "isa_size": 592,
+      "isa_width": 165,
+      "isa_num_qubits": 156,
+      "isa_num_clbits": 9,
+      "isa_nonlocal_gate_count": 125,
+      "isa_operations": {
+        "sx": 240,
+        "rz": 218,
+        "cz": 125,
+        "measure": 9,
+        "barrier": 1
+      }
+    },
+    {
+      "optimization_level": 2,
+      "seed_transpiler": 42,
+      "transpile_seconds": 0.05664950000027602,
+      "isa_depth": 206,
+      "isa_size": 488,
+      "isa_width": 165,
+      "isa_num_qubits": 156,
+      "isa_num_clbits": 9,
+      "isa_nonlocal_gate_count": 102,
+      "isa_operations": {
+        "sx": 217,
+        "rz": 159,
+        "cz": 102,
+        "measure": 9,
+        "x": 1,
+        "barrier": 1
+      }
+    },
+    {
+      "optimization_level": 3,
+      "seed_transpiler": 42,
+      "transpile_seconds": 0.041226899998946465,
+      "isa_depth": 170,
+      "isa_size": 476,
+      "isa_width": 165,
+      "isa_num_qubits": 156,
+      "isa_num_clbits": 9,
+      "isa_nonlocal_gate_count": 100,
+      "isa_operations": {
+        "sx": 214,
+        "rz": 152,
+        "cz": 100,
+        "measure": 9,
+        "x": 1,
+        "barrier": 1
+      }
+    }
+  ],
+  "selected_transpilation": {
+    "optimization_level": 3,
+    "seed_transpiler": 42,
+    "transpile_seconds": 0.041226899998946465,
+    "isa_depth": 170,
+    "isa_size": 476,
+    "isa_width": 165,
+    "isa_num_qubits": 156,
+    "isa_num_clbits": 9,
+    "isa_nonlocal_gate_count": 100,
+    "isa_operations": {
+      "sx": 214,
+      "rz": 152,
+      "cz": 100,
+      "measure": 9,
+      "x": 1,
+      "barrier": 1
+    }
+  },
+  "private_isa_qpy": "hardware_results/private/dom_qaoa_p1_isa_ibm_kingston.qpy",
+  "problem_fingerprint_sha256": "ce104631c6da05bc8fcd27154306d98bc74392c7f4a9816cf4b10cfba7cfcffd",
+  "exact_reduced_subset_gain": 178088.0,
+  "local_qaoa_gain": 178088.0,
+  "contains_order_or_dc_identifiers": false,
+  "note": "Preflight only for the reduced six-option, nine-qubit p=1 surrogate. This is not the full DOM model and no QPU job was submitted."
+}

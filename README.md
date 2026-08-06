@@ -170,3 +170,7 @@ python scripts/validate_published_outputs.py
 ```
 
 It uses only Python standard library and reports the known rounding difference between the planner row total `$242,151` and the full-precision MILP result `$242,150`.
+
+## Real IBM QPU experiment
+
+A reduced six-option, nine-qubit p=1 QAOA circuit was executed on `ibm_kingston` with 4,096 shots. The run produced 95.29% feasible shots and observed the exact reduced optimum in 2.56% of shots. See [the hardware experiment report](docs/IBM_QPU_HARDWARE_RESULT.md). This is not the full DOM model and does not demonstrate quantum advantage.

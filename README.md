@@ -160,3 +160,13 @@ identifiers, or DC-level confidential details outside the authorized challenge e
 Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit StatevectorSampler /
 qiskit-algorithms / qiskit-optimization · D-Wave dimod + neal · matplotlib · python-docx ·
 python-pptx.
+
+## Fast offline validation
+
+Run the offline validator:
+
+```bash
+python scripts/validate_published_outputs.py
+```
+
+It uses only Python standard library and reports the known rounding difference between the planner row total `$242,151` and the full-precision MILP result `$242,150`.

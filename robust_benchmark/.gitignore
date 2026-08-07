@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.venv/
+venv/
+# Proprietary Nestlé challenge data — do NOT commit unless the repo is private AND sharing is permitted
+DOM-data/
+# Third-party copyrighted papers — cite, don't redistribute
+report/literature/

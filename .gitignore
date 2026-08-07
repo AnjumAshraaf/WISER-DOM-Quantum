@@ -13,3 +13,14 @@ DOM-data-*.zip
 
 # Rendered report/deck previews (regenerated on demand)
 reports/*.pdf
+
+# Local secrets and IBM Runtime credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.qiskit/
+qiskit-ibm.json
+hardware_results/private/
+hardware_work/

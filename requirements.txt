@@ -21,3 +21,7 @@ dwave-neal          # classical simulated annealing sampler
 
 # Reporting
 python-docx         # generate the technical report (.docx)
+
+python-pptx         # generate the slide deck (.pptx)
+nbconvert           # execute notebooks from the command line
+qiskit-ibm-runtime # IBM Quantum Runtime hardware access

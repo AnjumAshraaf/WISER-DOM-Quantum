@@ -4,7 +4,7 @@
 
 A reproducible pipeline that decides how to **divert** customer orders across distribution
 centers (DCs) to maximize fulfillment value. It benchmarks a ladder of solvers — a
-do-nothing baseline, a greedy heuristic, a provably optimal MILP, and a quantum/QUBO
+do-nothing baseline, a greedy heuristic, an exact MILP for the documented surrogate, and a quantum/QUBO
 implementation (QAOA + simulated annealing) — on an anonymized Nestlé proof-of-concept
 data pack.
 
@@ -19,10 +19,10 @@ data pack.
 | **MILP — exact (OR-Tools/CBC)** | 17 | **$84,230,080** | 98.99% | **+$242,150** |
 
 - The greedy heuristic captures **91.1%** of the exact optimum (an 8.9% value gap).
-- The QUBO ground state **matches the MILP exactly** on a tractable 9-qubit subset;
+- The reduced QUBO ground state **matches an exact OR-Tools solution** on the same tractable 9-qubit subset;
   QAOA and simulated annealing both reach the optimum — but with **no quantum advantage**
-  at this scale (QAOA is ~13,000× slower than classical for the same answer).
-- Recommended action: **17 diverts, +$242,151 net benefit, 5,852 additional cases served.**
+  at this scale (the reported single-run QAOA runtime is illustrative and much slower than the classical subset solve).
+- Recommended action: **17 diverts, +$242,150 net benefit, 5,852 additional cases served.**
 
 ---
 
@@ -96,7 +96,7 @@ its results to `outputs/`, so later notebooks read the earlier notebooks' CSVs.
 
 > **Note on solvers:** the exact model uses OR-Tools' native CBC backend (works on Apple
 > Silicon); PuLP's bundled CBC is x86-only and is not used. The quantum track uses Qiskit +
-> qiskit-aer (QAOA on a statevector simulator) and D-Wave `neal` (simulated annealing).
+> Qiskit StatevectorSampler (ideal statevector sampling for QAOA) and D-Wave `neal` (simulated annealing).
 
 ---
 
@@ -112,10 +112,10 @@ its results to `outputs/`, so later notebooks read the earlier notebooks' CSVs.
 - **Exact MILP.** Binary `y[o,d]` = divert order *o* to DC *d*, modeled as an increment over
   Baseline A (so the optimum can never be worse than doing nothing). Objective maximizes
   total divert gain subject to one-DC-per-order, inventory, and dock constraints. 46
-  variables, solved to provable optimality in ~0.01s.
-- **Quantum / QUBO.** The same problem is encoded as a QUBO (constraints → penalty terms
+  variables, solved to provable optimality for the documented horizon-level surrogate in ~0.01s.
+- **Quantum / QUBO.** A deliberately reduced six-order surrogate is encoded as a QUBO (constraints → penalty terms
   with slack bits) and solved on a tractable subset by an exact ground-state solver, QAOA,
-  and simulated annealing. The QUBO optimum is cross-checked against the MILP.
+  and simulated annealing. The reduced QUBO optimum is cross-checked against an OR-Tools model of the same subset.
 - **Exact-cover vs LP (advanced task #7).** On a small knapsack-style instance, a weighted
   exact-cover (integer set-partitioning) model is compared with its deterministic LP
   relaxation. The LP splits one order and yields a 3.0% higher upper bound; the assignment
@@ -157,6 +157,20 @@ identifiers, or DC-level confidential details outside the authorized challenge e
 
 ## Tools
 
-Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit / qiskit-aer /
+Python 3.12 · pandas · NumPy · SciPy · OR-Tools · PuLP · Qiskit StatevectorSampler /
 qiskit-algorithms / qiskit-optimization · D-Wave dimod + neal · matplotlib · python-docx ·
 python-pptx.
+
+## Fast offline validation
+
+Run the offline validator:
+
+```bash
+python scripts/validate_published_outputs.py
+```
+
+It uses only Python standard library and reports the known rounding difference between the planner row total `$242,151` and the full-precision MILP result `$242,150`.
+
+## Real IBM QPU experiment
+
+A reduced six-option, nine-qubit p=1 QAOA circuit was executed on `ibm_kingston` with 4,096 shots. The run produced 95.29% feasible shots and observed the exact reduced optimum in 2.56% of shots. See [the hardware experiment report](docs/IBM_QPU_HARDWARE_RESULT.md). This is not the full DOM model and does not demonstrate quantum advantage.

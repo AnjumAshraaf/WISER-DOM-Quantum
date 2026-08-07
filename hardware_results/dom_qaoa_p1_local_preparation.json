@@ -1,0 +1,32 @@
+{
+  "experiment": "Local p=1 preparation for real-hardware evaluation of the reduced DOM QUBO",
+  "created_utc": "2026-08-06T22:19:42.597162+00:00",
+  "backend_type": "Qiskit StatevectorSampler (classical ideal simulation)",
+  "seed": 42,
+  "qaoa_reps": 1,
+  "cobyla_maxiter": 80,
+  "statevector_sampler_shots": 4096,
+  "option_variables": 6,
+  "capacity_constraints": 1,
+  "slack_variables": 3,
+  "total_qubits": 9,
+  "exact_gain": 178088.0,
+  "exact_selected_count": 5,
+  "best_local_qaoa_gain": 178088.0,
+  "best_local_qaoa_feasible": true,
+  "best_local_qaoa_selected_count": 5,
+  "best_local_qaoa_pct_of_exact": 1.0,
+  "best_local_qaoa_optimal_point": [
+    2.721316619099806,
+    -0.38403808930179695
+  ],
+  "local_multistart_runs": 3,
+  "problem_fingerprint_sha256": "ce104631c6da05bc8fcd27154306d98bc74392c7f4a9816cf4b10cfba7cfcffd",
+  "contains_order_or_dc_identifiers": false,
+  "note": "Reduced six-option surrogate with illustrative capacity caps; not the full DOM model and not a hardware result.",
+  "versions": {
+    "qiskit": "2.5.1",
+    "qiskit_algorithms": "0.4.0",
+    "qiskit_optimization": "0.7.0"
+  }
+}

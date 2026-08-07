@@ -138,7 +138,7 @@ txt(s, 0.7, 0.5, 12, 0.9, "Our approach: a ladder from do-nothing to optimal",
 cards = [
     ("Baseline A", "Default assignment", "Do nothing — every order stays at its default DC.", "$83.99M", "net value", MUTE, RGBColor(0xF4,0xF5,0xF7)),
     ("Baseline B", "Greedy heuristic", "Divert each order to the best feasible alternate DC.", "+$220,636", "17 diverts", GREEN, RGBColor(0xEC,0xFD,0xF5)),
-    ("Exact MILP", "Binary optimization", "Solve all diverts at once, provably optimal (CBC).", "+$242,150", "in 0.012s", BLUE, RGBColor(0xEE,0xF4,0xFF)),
+    ("Exact MILP", "Binary optimization", "Solve all diverts at once; optimal for the documented surrogate (CBC).", "+$242,150", "in 0.012s", BLUE, RGBColor(0xEE,0xF4,0xFF)),
     ("Quantum", "QUBO · QAOA · annealing", "Same problem re-encoded for quantum hardware.", "100%", "of optimum (subset)", PURPLE, RGBColor(0xF4,0xEC,0xFE)),
 ]
 cw = 2.86; gap = 0.28; x0 = 0.6; top = 1.9; ch = 4.4
@@ -178,7 +178,7 @@ txt(s, 8.5, 1.9, 4.2, 0.7, "46", size=44, bold=True, color=BLUE, align=PP_ALIGN.
 txt(s, 8.5, 2.7, 4.2, 0.4, "binary variables · 23 orders", size=13, color=INK, align=PP_ALIGN.CENTER)
 card(s, 8.5, 3.4, 4.2, 1.5, fill=RGBColor(0xD1,0xFA,0xE5))
 txt(s, 8.5, 3.6, 4.2, 0.7, "0.012s", size=40, bold=True, color=GREEN, align=PP_ALIGN.CENTER)
-txt(s, 8.5, 4.35, 4.2, 0.4, "to provable optimality (OR-Tools/CBC)", size=13, color=INK, align=PP_ALIGN.CENTER)
+txt(s, 8.5, 4.35, 4.2, 0.4, "optimal for the documented surrogate (OR-Tools/CBC)", size=13, color=INK, align=PP_ALIGN.CENTER)
 card(s, 8.5, 5.1, 4.2, 1.4, fill=LIGHT)
 txt(s, 8.7, 5.28, 3.8, 1.1,
     "Modeled as an increment over Baseline A → the optimum can never be worse than doing nothing.",
@@ -190,7 +190,7 @@ txt(s, 0.7, 0.5, 12, 0.9, "Results: the greedy heuristic leaves 8.9% on the tabl
     size=30, bold=True, color=NAVY)
 pic(s, os.path.join(FIG, "fig1_net_value_gain.png"), 6.7, 1.7, 5.9, 3.63)
 # left stat callouts
-stat(s, 0.7, 1.9, 5.3, "+$242,150", "exact-optimal divert value", num_color=BLUE, num_size=38)
+stat(s, 0.7, 1.9, 5.3, "+$242,150", "surrogate-optimal divert value", num_color=BLUE, num_size=38)
 stat(s, 0.7, 3.4, 2.55, "91%", "captured by greedy", num_color=GREEN, num_size=38)
 stat(s, 3.45, 3.4, 2.55, "17", "orders diverted", num_color=NAVY, num_size=38)
 bullets(s, 0.7, 4.9, 5.7, 2.0, [
@@ -202,16 +202,16 @@ txt(s, 6.7, 5.45, 5.9, 0.5, "Net-value gain over Baseline A, by method",
 
 # ============================================================ SLIDE 6 — QUANTUM
 s = slide(WHITE)
-txt(s, 0.7, 0.5, 12, 0.9, "Quantum: faithful encoding — but no advantage yet",
+txt(s, 0.7, 0.5, 12, 0.9, "Quantum: reduced encoding — no advantage demonstrated",
     size=30, bold=True, color=NAVY)
 pic(s, os.path.join(FIG, "fig4_quantum_runtime.png"), 6.6, 1.75, 6.1, 3.14)
 bullets(s, 0.7, 1.85, 5.7, 4.5, [
-    ("Faithful encoding. ", "The QUBO ground state exactly matches the MILP optimum on the same subset."),
-    ("QAOA works — slowly. ", "It reaches the optimum but runs ~13,000× slower than classical for the same answer."),
+    ("Faithful encoding. ", "The reduced QUBO ground state matches an exact OR-Tools solution of the same subset."),
+    ("QAOA works — slowly. ", "It reaches the reduced-subset optimum; the reported single-run runtime is much slower than classical."),
     ("No advantage at this scale. ", "Classical solves in milliseconds; there is no runtime to beat."),
-    ("Scaling is the wall. ", "The full instance needs ~700+ qubits → decomposition, batching, or future hardware."),
+    ("Scaling is the wall. ", "An illustrative scaling projection reaches hundreds of qubits → decomposition or batching is required."),
 ], size=15, gap=11)
-txt(s, 6.6, 4.95, 6.1, 0.5, "9-qubit subset: same optimum, very different runtime (log scale)",
+txt(s, 6.6, 4.95, 6.1, 0.5, "9-qubit reduced subset: same optimum, different runtime (log scale)",
     size=12.5, italic=True, color=MUTE, align=PP_ALIGN.CENTER)
 card(s, 6.6, 5.7, 6.1, 1.1, fill=RGBColor(0xF3,0xE8,0xFF))
 txt(s, 6.85, 5.85, 5.6, 0.85,
@@ -232,7 +232,7 @@ for i, (n, lb, col) in enumerate([("17", "recommended diverts", RGBColor(0xCA,0x
     txt(s, x, 2.55, 2.9, 0.4, lb, size=13, color=col, align=PP_ALIGN.CENTER)
 txt(s, 0.7, 3.5, 12, 0.5, "Biggest single win", size=16, bold=True, color=RGBColor(0x6E,0xE7,0xB7))
 txt(s, 0.7, 3.95, 12, 0.5,
-    "Order U108967142 — 27% fillable at DC 5420 → 100% at DC 5620 = $138,803 net benefit.",
+    "Largest opportunity — 27% fillable at the default DC → 100% at an alternate DC = $138,803 net benefit.",
     size=16, color=WHITE)
 txt(s, 0.7, 4.9, 12, 0.5, "Future work", size=16, bold=True, color=RGBColor(0xCA,0xDC,0xFC))
 bullets(s, 0.7, 5.35, 12, 1.6, [

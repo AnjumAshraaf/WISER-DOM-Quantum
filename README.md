@@ -175,18 +175,19 @@ python scripts/hardware/run_dom_qaoa_p1_ibm_hardware.py
 
 ## Team contributions
 
-- **Anjum Ashraaf** — repository setup and the value-maximization pipeline: data understanding,
-  baselines, the exact MILP anchor, the QUBO/QAOA notebook, the exact-cover vs LP task, and the
-  initial technical report, deck and summary.
-- **Muhammad Mudassar** — the real IBM QPU experiment (reduced nine-qubit p=1 QAOA on
-  `ibm_kingston`, with local preparation, preflight and decoding), and an independent validation
-  and model-scope review (offline output validator, terminology and claims alignment, secret
-  handling, and the scope/validation notes).
-- **Syed Shahmir Kazmi** — the distributionally-robust extension in `robust_benchmark/`: the
-  two-stage CVaR model and exact CVaR-MILP, the quantum-classical WS-DRO solver, the out-of-sample
-  two-world benchmark, the Nestle-scorecard KPI reporting, the figures, and the regenerated reports.
-
-*(Please review and adjust the attributions above before submitting.)*
+- **Anjum Ashraaf** — anjumashraaf786@gmail.com — Hamad Bin Khalifa University, Qatar.
+  Repository setup and the value-maximization pipeline: data understanding, baselines, the exact
+  MILP anchor, the QUBO/QAOA notebook, the exact-cover vs LP task, and the initial technical
+  report, deck and summary.
+- **Muhammad Mudassar** — m.mudassar.4373@gmail.com — Government College University Lahore, Pakistan.
+  The real IBM QPU experiment (reduced nine-qubit p=1 QAOA on `ibm_kingston`, with local
+  preparation, preflight and decoding), and an independent validation and model-scope review
+  (offline output validator, terminology and claims alignment, secret handling, and the
+  scope/validation notes).
+- **Syed Shahmir Kazmi** — shahmir.kazmi64@gmail.com — Hamad Bin Khalifa University, Qatar.
+  The distributionally-robust extension in `robust_benchmark/`: the two-stage CVaR model and exact
+  CVaR-MILP, the quantum-classical WS-DRO solver, the out-of-sample two-world benchmark, the
+  Nestle-scorecard KPI reporting, the figures, and the regenerated reports.
 
 ## Data
 

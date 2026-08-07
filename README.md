@@ -2,6 +2,13 @@
 
 **WISER x Nestle Global Quantum + AI Challenge 2026**
 
+[![Open the interactive walkthrough in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AnjumAshraaf/WISER-DOM-Quantum/blob/main/walkthrough.ipynb)
+
+**Interactive walkthrough (no install):** open [`walkthrough.ipynb` in Google Colab](https://colab.research.google.com/github/AnjumAshraaf/WISER-DOM-Quantum/blob/main/walkthrough.ipynb)
+and choose **Runtime → Run all**. It tours the whole project in under a minute — the figures, the KPI
+tables, and the real IBM quantum-hardware result — reading the committed outputs, so nothing needs to
+be set up. See [Presentation and walkthrough](#presentation-and-walkthrough) below.
+
 This repository is our team's final submission for the Distributed Order Management (DOM)
 challenge. We attack the problem from two complementary directions and report both honestly:
 
@@ -15,6 +22,18 @@ challenge. We attack the problem from two complementary directions and report bo
 Both tracks reach the same honest conclusion on quantum: at this problem size quantum shows **no
 advantage** on the assignment itself. The QUBO/QAOA path is a faithful, hardware-portable
 interface, and the value comes from the classical exact solver and the robust formulation.
+
+---
+
+## Presentation and walkthrough
+
+A **live, interactive prototype walkthrough** runs in the browser with no local setup:
+
+- **Google Colab (one click):** [open `walkthrough.ipynb`](https://colab.research.google.com/github/AnjumAshraaf/WISER-DOM-Quantum/blob/main/walkthrough.ipynb) → **Runtime → Run all**. It clones this repo and displays the narrative, every figure, the KPI tables, and the real IBM quantum-hardware result. It reads the committed outputs, so it finishes in under a minute.
+- **Read-only notebook views (no execution):** the executed case notebooks render with all outputs via nbviewer —
+  [Case 1 (calm)](https://nbviewer.org/github/AnjumAshraaf/WISER-DOM-Quantum/blob/main/robust_benchmark/case1_normal/case1_normal.ipynb) ·
+  [Case 2 (disruption)](https://nbviewer.org/github/AnjumAshraaf/WISER-DOM-Quantum/blob/main/robust_benchmark/case2_disruption/case2_disruption.ipynb).
+- **Slides:** the deck is in `reports/WISER_DOM_Slide_Deck.pptx` (and the robust track's deck in `robust_benchmark/report/`).
 
 ---
 

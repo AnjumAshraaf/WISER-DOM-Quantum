@@ -1,0 +1,24 @@
+# Core data / analysis
+pandas
+numpy
+scipy
+openpyxl            # read the provided .xlsx
+matplotlib
+jupyter
+ipykernel
+
+# Classical optimization (exact MILP baselines)
+pulp                # CBC MILP solver, pure-python friendly
+ortools             # Google OR-Tools (CP-SAT / MILP)
+
+# Quantum + quantum-inspired
+qiskit
+qiskit-optimization # QUBO / QAOA modeling
+qiskit-algorithms   # QAOA / minimum-eigen optimizer
+qiskit-aer          # local simulator
+dimod               # QUBO/BQM modeling (D-Wave Ocean)
+dwave-neal          # classical simulated annealing sampler
+
+# Reporting
+python-docx         # generate the technical report (.docx)
+python-pptx         # generate the slide deck (.pptx)
